@@ -275,6 +275,19 @@ export async function applySessionsPatchToStore(params: {
     }
   }
 
+  if ("workspaceDir" in patch) {
+    const raw = patch.workspaceDir;
+    if (raw === null) {
+      delete next.workspaceDir;
+    } else if (raw !== undefined) {
+      const trimmed = String(raw).trim();
+      if (!trimmed) {
+        return invalid("invalid workspaceDir: empty");
+      }
+      next.workspaceDir = trimmed;
+    }
+  }
+
   if ("model" in patch) {
     const raw = patch.model;
     if (raw === null) {

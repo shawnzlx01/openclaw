@@ -105,7 +105,7 @@ export async function getReplyFromConfig(
     dir: workspaceDirRaw,
     ensureBootstrapFiles: !agentCfg?.skipBootstrap && !isFastTestEnv,
   });
-  const workspaceDir = workspace.dir;
+  let workspaceDir = workspace.dir;
   const agentDir = resolveAgentDir(cfg, agentId);
   const timeoutMs = resolveAgentTimeoutMs({ cfg, overrideSeconds: opts?.timeoutOverrideSeconds });
   const configuredTypingSeconds =
@@ -165,6 +165,11 @@ export async function getReplyFromConfig(
     triggerBodyNormalized,
     bodyStripped,
   } = sessionState;
+
+  // Use per-session workspace if set via sessions.patch
+  if (sessionEntry?.workspaceDir) {
+    workspaceDir = sessionEntry.workspaceDir;
+  }
 
   await applyResetModelOverride({
     cfg,
